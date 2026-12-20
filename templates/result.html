@@ -1,0 +1,657 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Dosha Profile | AyuRelief{% endblock %}
+
+{% block content %}
+<div class="dosha-result-shell">
+    <div class="dosha-result-page">
+        <!-- Hero Header -->
+        <div class="dr-header">
+            <span class="dr-badge">Analysis Complete</span>
+            <h1>Your Dosha Profile</h1>
+            <p>Discover your unique Ayurvedic constitution and personalized wellness guidance</p>
+            <div class="dr-header-cta">
+                <a href="{% url 'remedies' %}" class="dr-btn dr-btn-primary">Get Remedies &rarr;</a>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="dr-grid">
+            <!-- Left Column: Animated Donut Chart -->
+            <div class="dr-card dr-chart-card">
+                <div class="dr-chart-wrap">
+                    <svg class="dr-donut" viewBox="0 0 220 220" aria-label="Dosha balance chart">
+                        <defs>
+                            <linearGradient id="drVataGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#0284c7"/>
+                            </linearGradient>
+                            <linearGradient id="drPittaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fbbf24"/>
+                                <stop offset="100%" stop-color="#e74c3c"/>
+                            </linearGradient>
+                            <linearGradient id="drKaphaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#34d399"/>
+                                <stop offset="100%" stop-color="#059669"/>
+                            </linearGradient>
+                        </defs>
+
+                        <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="24"/>
+
+                        <circle id="seg-vata" cx="110" cy="110" r="82" fill="none" stroke="url(#drVataGrad)"
+                                stroke-width="24" stroke-linecap="butt" transform="rotate(-90 110 110)"
+                                stroke-dasharray="0 516" stroke-dashoffset="0"/>
+
+                        <circle id="seg-pitta" cx="110" cy="110" r="82" fill="none" stroke="url(#drPittaGrad)"
+                                stroke-width="24" stroke-linecap="butt" transform="rotate(-90 110 110)"
+                                stroke-dasharray="0 516" stroke-dashoffset="0"/>
+
+                        <circle id="seg-kapha" cx="110" cy="110" r="82" fill="none" stroke="url(#drKaphaGrad)"
+                                stroke-width="24" stroke-linecap="butt" transform="rotate(-90 110 110)"
+                                stroke-dasharray="0 516" stroke-dashoffset="0"/>
+                    </svg>
+
+                    <div class="dr-chart-center">
+                        <span class="dr-center-label">Primary</span>
+                        <span class="dr-center-value">{{ result|upper|default:"VATA" }}</span>
+                        <span class="dr-center-sub">Dosha</span>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="dr-legend">
+                    <div class="dr-legend-item">
+                        <span class="dr-dot dr-dot-vata"></span>
+                        <span class="dr-legend-name">Vata</span>
+                        <span class="dr-legend-pct">{{ score_percentages.vata|floatformat:1|default:"0.0" }}%</span>
+                    </div>
+                    <div class="dr-legend-item">
+                        <span class="dr-dot dr-dot-pitta"></span>
+                        <span class="dr-legend-name">Pitta</span>
+                        <span class="dr-legend-pct">{{ score_percentages.pitta|floatformat:1|default:"0.0" }}%</span>
+                    </div>
+                    <div class="dr-legend-item">
+                        <span class="dr-dot dr-dot-kapha"></span>
+                        <span class="dr-legend-name">Kapha</span>
+                        <span class="dr-legend-pct">{{ score_percentages.kapha|floatformat:1|default:"0.0" }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Info Cards -->
+            <div class="dr-info-col">
+                <!-- Primary Dosha Summary -->
+                <div class="dr-card dr-primary-card">
+                    <div class="dr-card-eyebrow">Your Primary Dosha</div>
+                    <h2 class="dr-dosha-heading">{{ result|upper|default:"VATA" }}</h2>
+                    <p class="dr-dosha-status">Dominant Constitution</p>
+                    <p class="dr-dosha-desc">
+                        {% if result == "Vata" %}
+                            You have a creative, adaptable nature with quick thinking and natural artistic abilities. Focus on grounding routines, adequate rest, and warm, nourishing foods.
+                        {% elif result == "Pitta" %}
+                            You are goal-oriented, sharp, and driven with strong leadership qualities. Focus on cooling practices, balanced meals, and moderate, restorative exercise.
+                        {% else %}
+                            You have a calm, steady nature with natural resilience and enduring energy. Focus on energizing activities, variety, and light, warming foods.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- Breakdown -->
+                <div class="dr-card dr-breakdown-card">
+                    <h3 class="dr-section-title">Constitutional Breakdown</h3>
+
+                    <div class="dr-bar-list">
+                        <div class="dr-bar-item {% if result == 'Vata' %}is-primary{% endif %}">
+                            <div class="dr-bar-top">
+                                <span class="dr-bar-name">Vata <small>Creative &middot; Adaptable &middot; Quick-thinking</small></span>
+                                <span class="dr-bar-pct">{{ score_percentages.vata|floatformat:0|default:0 }}%</span>
+                            </div>
+                            <div class="dr-track">
+                                <div class="dr-fill dr-fill-vata" data-pct="{{ score_percentages.vata|default:0 }}"></div>
+                            </div>
+                        </div>
+
+                        <div class="dr-bar-item {% if result == 'Pitta' %}is-primary{% endif %}">
+                            <div class="dr-bar-top">
+                                <span class="dr-bar-name">Pitta <small>Intelligent &middot; Driven &middot; Focused</small></span>
+                                <span class="dr-bar-pct">{{ score_percentages.pitta|floatformat:0|default:0 }}%</span>
+                            </div>
+                            <div class="dr-track">
+                                <div class="dr-fill dr-fill-pitta" data-pct="{{ score_percentages.pitta|default:0 }}"></div>
+                            </div>
+                        </div>
+
+                        <div class="dr-bar-item {% if result == 'Kapha' %}is-primary{% endif %}">
+                            <div class="dr-bar-top">
+                                <span class="dr-bar-name">Kapha <small>Stable &middot; Nurturing &middot; Strong</small></span>
+                                <span class="dr-bar-pct">{{ score_percentages.kapha|floatformat:0|default:0 }}%</span>
+                            </div>
+                            <div class="dr-track">
+                                <div class="dr-fill dr-fill-kapha" data-pct="{{ score_percentages.kapha|default:0 }}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Section -->
+                <div class="dr-card dr-action-card">
+                    <h3 class="dr-section-title">What's Next?</h3>
+                    <p class="dr-action-sub">Explore natural remedies suited to your {{ result|default:"Vata" }} constitution.</p>
+                    <div class="dr-actions">
+                        <a href="{% url 'remedies' %}" class="dr-btn dr-btn-primary">Go to Remedies &rarr;</a>
+                        <a href="{% url 'edit_dosha_test' %}" class="dr-btn dr-btn-secondary">Retake Test</a>
+                        <button type="button" class="dr-btn dr-btn-ghost" onclick="shareResults()">Share Results</button>
+                        <button type="button" class="dr-btn dr-btn-ghost" onclick="downloadReport()">Download Report</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dosha-result-shell {
+    position: relative;
+    min-height: calc(100vh - 140px);
+    margin: -2rem 0;
+    padding: 56px 20px 80px;
+    background:
+        linear-gradient(160deg, rgba(18, 32, 30, 0.86) 0%, rgba(28, 48, 42, 0.80) 50%, rgba(20, 32, 42, 0.90) 100%),
+        url('/static/image/home.png') no-repeat center center / cover;
+    background-attachment: fixed;
+}
+
+.dosha-result-page {
+    max-width: 1120px;
+    margin: 0 auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header */
+.dr-header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: ayuPopUp 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.dr-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: rgba(46, 204, 113, 0.18);
+    border: 1px solid rgba(46, 204, 113, 0.5);
+    color: #9bf5c0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.dr-header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #f39c12, #e74c3c, #2ecc71, #f39c12);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: ayuGradientShift 7s ease infinite;
+}
+
+.dr-header p {
+    margin: 0 auto;
+    max-width: 580px;
+    font-size: 1.12rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dr-header-cta {
+    margin-top: 22px;
+}
+
+/* Two-column Grid */
+.dr-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.dr-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Shared Glass Cards */
+.dr-card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.3);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    animation: ayuPopUp 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.dr-chart-card {
+    animation-delay: 0.1s;
+    text-align: center;
+}
+
+.dr-primary-card {
+    animation-delay: 0.18s;
+}
+
+.dr-primary-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #e74c3c, #f39c12, #2ecc71, #38bdf8, #e74c3c);
+    background-size: 300% 100%;
+    animation: ayuGradientShift 5s linear infinite;
+}
+
+.dr-breakdown-card {
+    animation-delay: 0.26s;
+}
+
+.dr-action-card {
+    animation-delay: 0.34s;
+}
+
+/* Donut Chart */
+.dr-chart-wrap {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 8px auto 26px;
+}
+
+.dr-donut {
+    width: 100%;
+    height: 100%;
+}
+
+.dr-donut circle {
+    transition: stroke-dasharray 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dr-chart-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.dr-center-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.dr-center-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+    margin: 2px 0;
+}
+
+.dr-center-sub {
+    font-size: 0.85rem;
+    color: #9bf5c0;
+    font-weight: 600;
+}
+
+/* Legend */
+.dr-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.dr-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.dr-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dr-dot-vata { background: #38bdf8; }
+.dr-dot-pitta { background: #f59e0b; }
+.dr-dot-kapha { background: #34d399; }
+
+.dr-legend-name {
+    font-weight: 600;
+    font-size: 0.96rem;
+    letter-spacing: 0.03em;
+}
+
+.dr-legend-pct {
+    margin-left: auto;
+    font-weight: 700;
+    color: #f9ca74;
+}
+
+/* Primary Dosha Info */
+.dr-card-eyebrow {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.dr-dosha-heading {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f9ca74;
+}
+
+.dr-dosha-status {
+    margin: 4px 0 14px;
+    color: #9bf5c0;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.dr-dosha-desc {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.03rem;
+    line-height: 1.7;
+}
+
+/* Breakdown Bars */
+.dr-section-title {
+    margin: 0 0 18px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dr-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dr-bar-item {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.dr-bar-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.dr-bar-item.is-primary {
+    background: rgba(46, 204, 113, 0.14);
+    border-color: rgba(46, 204, 113, 0.5);
+}
+
+.dr-bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.dr-bar-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #ffffff;
+}
+
+.dr-bar-name small {
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.72);
+    margin-left: 8px;
+    font-size: 0.84rem;
+}
+
+.dr-bar-pct {
+    font-weight: 700;
+    color: #f9ca74;
+    font-size: 1rem;
+}
+
+.dr-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.dr-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dr-fill-vata { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+.dr-fill-pitta { background: linear-gradient(90deg, #fbbf24, #e74c3c); }
+.dr-fill-kapha { background: linear-gradient(90deg, #34d399, #059669); }
+
+/* Actions */
+.dr-action-sub {
+    margin: -8px 0 20px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.98rem;
+}
+
+.dr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.dr-btn:hover {
+    transform: translateY(-2px);
+}
+
+.dr-btn:active {
+    transform: scale(0.97);
+}
+
+.dr-btn-primary {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(46, 204, 113, 0.35);
+}
+
+.dr-btn-primary:hover {
+    box-shadow: 0 12px 28px rgba(46, 204, 113, 0.45);
+}
+
+.dr-btn-secondary {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(243, 156, 18, 0.3);
+}
+
+.dr-btn-ghost {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.dr-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+/* Toast Notification */
+.dr-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(20, 40, 34, 0.96);
+    color: #a3f7c5;
+    border: 1px solid rgba(46, 204, 113, 0.55);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 2000;
+}
+
+.dr-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+    .dr-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dr-header h1 {
+        font-size: 2.3rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .dosha-result-shell {
+        padding: 36px 14px 60px;
+    }
+
+    .dr-card {
+        padding: 22px;
+    }
+
+    .dr-bar-name small {
+        display: block;
+        margin-left: 0;
+        margin-top: 2px;
+    }
+
+    .dr-actions {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var circumference = 2 * Math.PI * 82; // ~515.22
+    var vataPct = parseFloat("{{ score_percentages.vata|default:0 }}") || 0;
+    var pittaPct = parseFloat("{{ score_percentages.pitta|default:0 }}") || 0;
+    var kaphaPct = parseFloat("{{ score_percentages.kapha|default:0 }}") || 0;
+
+    var vLen = (vataPct / 100) * circumference;
+    var pLen = (pittaPct / 100) * circumference;
+    var kLen = (kaphaPct / 100) * circumference;
+
+    requestAnimationFrame(function() {
+        var segV = document.getElementById('seg-vata');
+        var segP = document.getElementById('seg-pitta');
+        var segK = document.getElementById('seg-kapha');
+
+        if (segV) {
+            segV.setAttribute('stroke-dasharray', vLen + ' ' + circumference);
+            segV.setAttribute('stroke-dashoffset', '0');
+        }
+        if (segP) {
+            segP.setAttribute('stroke-dasharray', pLen + ' ' + circumference);
+            segP.setAttribute('stroke-dashoffset', String(-vLen));
+        }
+        if (segK) {
+            segK.setAttribute('stroke-dasharray', kLen + ' ' + circumference);
+            segK.setAttribute('stroke-dashoffset', String(-(vLen + pLen)));
+        }
+
+        document.querySelectorAll('.dr-fill').forEach(function(bar) {
+            var pct = parseFloat(bar.dataset.pct) || 0;
+            bar.style.width = pct + '%';
+        });
+    });
+});
+
+function shareResults() {
+    var text = 'I discovered my primary Ayurvedic dosha is {{ result|default:"Vata" }} with AyuRelief!';
+    if (navigator.share) {
+        navigator.share({
+            title: 'My Ayurvedic Dosha Profile - AyuRelief',
+            text: text,
+            url: window.location.origin
+        }).catch(function() {});
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text + ' ' + window.location.origin);
+        showToast('Profile summary copied to clipboard!');
+    }
+}
+
+function downloadReport() {
+    window.print();
+}
+
+function showToast(message) {
+    var toast = document.createElement('div');
+    toast.className = 'dr-toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    requestAnimationFrame(function() { toast.classList.add('show'); });
+    setTimeout(function() {
+        toast.classList.remove('show');
+        setTimeout(function() { toast.remove(); }, 300);
+    }, 2800);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact | AyuRelief{% endblock %}
+
+{% block content %}
+<section class="contact-section">
+    <div class="container">
+        <div class="contact-content">
+            <h1>Contact Us</h1>
+            <p class="contact-intro">Have questions about Ayurveda or need personalized guidance? We'd love to hear from you!</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="contact-form-container">
+                <form class="contact-form" method="post" action="{% url 'contact' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="name">Your Name</label>
+                        <input type="text" id="name" name="name" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Your Email</label>
+                        <div class="email-input-container">
+                            <input type="email" id="email" name="email" class="form-control" required autocomplete="off">
+                            <div id="email-suggestions" class="email-suggestions"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Your Message</label>
+                        <textarea id="message" name="message" class="form-control" rows="6" placeholder="Tell us how we can help you with your wellness journey..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+
+            <div class="contact-info">
+                <h3>Get in Touch</h3>
+                <p>Email: <a href="mailto:akshayvinod9692@gmail.com">ayurelief@gmail.com</a></p>
+                <p>We typically respond within 24 hours.</p>
+                <p><strong>Note:</strong> Messages sent through this form will be delivered directly to our email.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Email Auto-complete Styles */
+.email-input-container {
+    position: relative;
+}
+
+.email-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+}
+
+.email-suggestion-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+    font-size: 14px;
+}
+
+.email-suggestion-item:hover,
+.email-suggestion-item.selected {
+    background-color: #e8f5e8;
+    color: #2c5530;
+}
+
+.email-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.email-suggestion-item .domain {
+    color: #27ae60;
+    font-weight: 600;
+}
+
+.email-suggestion-item .preview {
+    color: #666;
+    font-size: 13px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.getElementById('email');
+    const suggestionsContainer = document.getElementById('email-suggestions');
+
+    // Only Gmail domain
+    const emailDomains = [
+        'gmail.com'
+    ];
+
+    let selectedIndex = -1;
+    let currentSuggestions = [];
+
+    function showSuggestions(userPart, domain = '') {
+        const suggestions = [];
+
+        if (domain) {
+            // Filter domains that start with the typed domain
+            const matchingDomains = emailDomains.filter(d =>
+                d.toLowerCase().startsWith(domain.toLowerCase())
+            );
+
+            matchingDomains.forEach(d => {
+                suggestions.push({
+                    email: userPart + '@' + d,
+                    domain: d,
+                    isComplete: true
+                });
+            });
+        } else {
+            // Show all popular domains
+            emailDomains.forEach(d => {
+                suggestions.push({
+                    email: userPart + '@' + d,
+                    domain: d,
+                    isComplete: true
+                });
+            });
+        }
+
+        currentSuggestions = suggestions;
+        renderSuggestions(suggestions, userPart);
+    }
+
+    function renderSuggestions(suggestions, userPart) {
+        if (suggestions.length === 0) {
+            hideSuggestions();
+            return;
+        }
+
+        suggestionsContainer.innerHTML = '';
+
+        suggestions.forEach((suggestion, index) => {
+            const item = document.createElement('div');
+            item.className = 'email-suggestion-item';
+            item.innerHTML = `
+                <div class="preview">${userPart}@<span class="domain">${suggestion.domain}</span></div>
+            `;
+
+            item.addEventListener('click', () => {
+                selectSuggestion(suggestion.email);
+            });
+
+            suggestionsContainer.appendChild(item);
+        });
+
+        suggestionsContainer.style.display = 'block';
+        selectedIndex = -1;
+    }
+
+    function hideSuggestions() {
+        suggestionsContainer.style.display = 'none';
+        selectedIndex = -1;
+        currentSuggestions = [];
+    }
+
+    function selectSuggestion(email) {
+        emailInput.value = email;
+        hideSuggestions();
+        emailInput.focus();
+
+        // Move cursor to end
+        emailInput.setSelectionRange(email.length, email.length);
+    }
+
+    function highlightSuggestion(index) {
+        const items = suggestionsContainer.querySelectorAll('.email-suggestion-item');
+        items.forEach((item, i) => {
+            item.classList.toggle('selected', i === index);
+        });
+    }
+
+    // Email input event listeners
+    emailInput.addEventListener('input', function(e) {
+        const value = e.target.value;
+        const atIndex = value.indexOf('@');
+
+        if (atIndex === -1) {
+            // No @ symbol yet
+            hideSuggestions();
+        } else {
+            const userPart = value.substring(0, atIndex);
+            const domainPart = value.substring(atIndex + 1);
+
+            if (userPart.length > 0) {
+                showSuggestions(userPart, domainPart);
+            } else {
+                hideSuggestions();
+            }
+        }
+    });
+
+    emailInput.addEventListener('keydown', function(e) {
+        const suggestions = suggestionsContainer.querySelectorAll('.email-suggestion-item');
+
+        if (suggestions.length === 0) return;
+
+        switch(e.key) {
+            case 'ArrowDown':
+                e.preventDefault();
+                selectedIndex = Math.min(selectedIndex + 1, suggestions.length - 1);
+                highlightSuggestion(selectedIndex);
+                break;
+
+            case 'ArrowUp':
+                e.preventDefault();
+                selectedIndex = Math.max(selectedIndex - 1, -1);
+                highlightSuggestion(selectedIndex);
+                break;
+
+            case 'Tab':
+            case 'Enter':
+                if (selectedIndex >= 0 && currentSuggestions[selectedIndex]) {
+                    e.preventDefault();
+                    selectSuggestion(currentSuggestions[selectedIndex].email);
+                } else if ((e.key === 'Tab' || e.key === 'Enter') && currentSuggestions.length > 0) {
+                    // Auto-complete with first suggestion on Tab or Enter
+                    e.preventDefault();
+                    selectSuggestion(currentSuggestions[0].email);
+                }
+                break;
+
+            case 'Escape':
+                hideSuggestions();
+                break;
+        }
+    });
+
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!emailInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            hideSuggestions();
+        }
+    });
+
+    // Show suggestions when focusing on email field with @
+    emailInput.addEventListener('focus', function() {
+        const value = emailInput.value;
+        const atIndex = value.indexOf('@');
+
+        if (atIndex !== -1) {
+            const userPart = value.substring(0, atIndex);
+            const domainPart = value.substring(atIndex + 1);
+
+            if (userPart.length > 0) {
+                showSuggestions(userPart, domainPart);
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+
+

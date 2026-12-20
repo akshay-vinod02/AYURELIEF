@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Dosha Test - Ayurveda Remedies{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title text-center mb-4">Edit Your Dosha Profile</h2>
+                    <p class="text-center text-muted">You can update your answers below. Your current result is <strong>{{ dosha_test.result }}</strong>.</p>
+                    <hr>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            {{ form.q1.label_tag }}
+                            <div class="list-group">
+                                {% for radio in form.q1 %}
+                                    <label class="list-group-item list-group-item-action">
+                                        {{ radio.tag }} {{ radio.choice_label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.q2.label_tag }}
+                            <div class="list-group">
+                                {% for radio in form.q2 %}
+                                    <label class="list-group-item list-group-item-action">
+                                        {{ radio.tag }} {{ radio.choice_label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.q3.label_tag }}
+                            <div class="list-group">
+                                {% for radio in form.q3 %}
+                                    <label class="list-group-item list-group-item-action">
+                                        {{ radio.tag }} {{ radio.choice_label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.q4.label_tag }}
+                            <div class="list-group">
+                                {% for radio in form.q4 %}
+                                    <label class="list-group-item list-group-item-action">
+                                        {{ radio.tag }} {{ radio.choice_label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.q5.label_tag }}
+                            <div class="list-group">
+                                {% for radio in form.q5 %}
+                                    <label class="list-group-item list-group-item-action">
+                                        {{ radio.tag }} {{ radio.choice_label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Update My Dosha</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

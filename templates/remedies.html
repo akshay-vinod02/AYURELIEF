@@ -1,0 +1,655 @@
+{% extends 'base.html' %}
+
+{% block title %}Remedies | AyuRelief{% endblock %}
+
+{% block content %}
+<div class="remedies-shell">
+    <div class="remedies-page">
+        <!-- Hero Header -->
+        <div class="remedies-header">
+            {% if dosha_test_result %}
+                <span class="dosha-badge">Your Dosha: {{ dosha_test_result }}</span>
+            {% endif %}
+            <h1>Ayurvedic Remedies</h1>
+            <p>Discover natural, time-tested solutions tailored to your health concerns</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="remedies-search-section">
+            <form method="get" class="remedies-search-form">
+                <div class="search-box">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </span>
+                    <input type="text"
+                           name="search"
+                           class="search-input"
+                           placeholder="Search for conditions or symptoms..."
+                           value="{{ search_query|default:'' }}">
+                    <button type="submit" class="search-btn">Search</button>
+                    {% if search_query %}
+                        <a href="{% url 'remedies' %}" class="clear-btn">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="content">
+            {% if search_query %}
+                {% if not ailments and not general_suggestions %}
+                    <!-- No Results -->
+                    <div class="glass-panel message">
+                        <h2>No results found</h2>
+                        <p>We couldn't find remedies for "<strong>{{ search_query }}</strong>".</p>
+                        <div class="tips">
+                            <p><strong>Try searching with:</strong></p>
+                            <ul>
+                                <li>Simpler terms like "headache" or "stomach pain"</li>
+                                <li>Common symptoms instead of medical terms</li>
+                                <li>Different spelling or alternative names</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                {% elif general_suggestions %}
+                    <!-- Suggestions -->
+                    <div class="glass-panel suggestions">
+                        <h2>Related Conditions</h2>
+                        <p>No exact matches for "<strong>{{ search_query }}</strong>". Explore these instead:</p>
+                        <div class="suggestion-list">
+                            {% for suggestion in general_suggestions %}
+                                <div class="suggestion-card">
+                                    <h3>{{ suggestion.name }}</h3>
+                                    <p>{{ suggestion.description|truncatewords:15 }}</p>
+                                    <a href="?search={{ suggestion.name }}" class="view-btn">View Remedies</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                {% else %}
+                    <!-- Results Header -->
+                    <div class="results-banner">
+                        <h2>Results for "{{ search_query }}"</h2>
+                        <span class="results-count">{{ ailments|length }} condition{{ ailments|length|pluralize }} found</span>
+                    </div>
+
+                    {% for ailment in ailments %}
+                        <div class="condition-card">
+                            <div class="condition-info">
+                                <h3>{{ ailment.name }}</h3>
+                                <p>{{ ailment.description }}</p>
+                                {% if ailment.symptoms %}
+                                    <div class="symptoms-pill">
+                                        <strong>Symptoms:</strong> {{ ailment.symptoms }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="remedies-list-wrap">
+                                <h4>Natural Remedies</h4>
+                                <div class="remedy-cards-grid">
+                                    {% for remedy in all_remedies %}
+                                        {% if remedy.disease == ailment %}
+                                            <div class="remedy-item-card">
+                                                <h5>{{ remedy.remedy_name }}</h5>
+                                                {% if remedy.ingredients %}
+                                                    <div class="remedy-info">
+                                                        <strong>Ingredients</strong>
+                                                        <p>{{ remedy.ingredients }}</p>
+                                                    </div>
+                                                {% endif %}
+                                                {% if remedy.instructions %}
+                                                    <div class="remedy-info">
+                                                        <strong>Instructions</strong>
+                                                        <p>{{ remedy.instructions }}</p>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <!-- Disclaimer -->
+                    <div class="disclaimer">
+                        <p><strong>Note:</strong> These remedies are for informational purposes only. Please consult a qualified doctor before use.</p>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Welcome Panel -->
+                <div class="glass-panel welcome">
+                    <h2>Welcome</h2>
+                    <p>Search above to explore natural Ayurvedic remedies for common health conditions.</p>
+
+                    <div class="popular">
+                        <h3>Popular Searches</h3>
+                        <div class="tags">
+                            <button type="button" onclick="search('headache')">Headache</button>
+                            <button type="button" onclick="search('stomach pain')">Stomach Pain</button>
+                            <button type="button" onclick="search('cough')">Cough</button>
+                            <button type="button" onclick="search('insomnia')">Insomnia</button>
+                            <button type="button" onclick="search('joint pain')">Joint Pain</button>
+                            <button type="button" onclick="search('fever')">Fever</button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Full-bleed atmospheric Ayurveda background */
+.remedies-shell {
+    position: relative;
+    min-height: calc(100vh - 140px);
+    margin: -2rem 0;
+    padding: 60px 20px 80px;
+    background:
+        linear-gradient(160deg, rgba(18, 32, 30, 0.84) 0%, rgba(28, 48, 42, 0.78) 50%, rgba(20, 32, 42, 0.88) 100%),
+        url('/static/image/home.png') no-repeat center center / cover;
+    background-attachment: fixed;
+}
+
+.remedies-page {
+    max-width: 920px;
+    margin: 0 auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+}
+
+/* Header */
+.remedies-header {
+    text-align: center;
+    margin-bottom: 34px;
+    animation: ayuPopUp 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.dosha-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: rgba(46, 204, 113, 0.18);
+    border: 1px solid rgba(46, 204, 113, 0.5);
+    color: #9bf5c0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(8px);
+}
+
+.remedies-header h1 {
+    font-size: 3rem;
+    margin: 0 0 12px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #f39c12, #e74c3c, #2ecc71, #f39c12);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: ayuGradientShift 7s ease infinite;
+}
+
+.remedies-header p {
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.86);
+    margin: 0 auto;
+    max-width: 560px;
+}
+
+/* Search Bar */
+.remedies-search-section {
+    margin-bottom: 34px;
+    animation: ayuPopUp 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+}
+
+.remedies-search-form {
+    background: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    border-radius: 20px !important;
+    padding: 16px 20px !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28) !important;
+    margin: 0 auto !important;
+    max-width: 780px !important;
+    animation: none !important;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 18px;
+    display: inline-flex;
+    align-items: center;
+    color: #5b6e68;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.remedies-search-form .search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 18px 15px 48px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font-size: 1rem;
+    background: rgba(255, 255, 255, 0.96);
+    color: #1f2d2b;
+    transition: all 0.25s ease;
+}
+
+.remedies-search-form .search-input:focus {
+    outline: none;
+    border-color: #2ecc71;
+    box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.22);
+    transform: none;
+}
+
+.search-btn,
+.clear-btn {
+    padding: 14px 26px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    white-space: nowrap;
+}
+
+.search-btn {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(46, 204, 113, 0.35);
+}
+
+.search-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(46, 204, 113, 0.45);
+    filter: brightness(1.05);
+}
+
+.search-btn:active {
+    transform: scale(0.97);
+}
+
+.clear-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.clear-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+
+/* Shared Glass Panel (Welcome, No Results, Suggestions) */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 24px;
+    padding: 44px 36px;
+    text-align: center;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.28);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    animation: ayuPopUp 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s both;
+}
+
+.glass-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #e74c3c, #f39c12, #2ecc71, #e74c3c);
+    background-size: 300% 100%;
+    animation: ayuGradientShift 5s linear infinite;
+}
+
+.glass-panel h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: #ffffff;
+}
+
+.glass-panel p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+    margin: 0 auto;
+    max-width: 560px;
+}
+
+/* Popular Search Pills */
+.popular {
+    margin-top: 32px;
+}
+
+.popular h3 {
+    color: #f9ca74;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.tags button {
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    cursor: pointer;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tags button:hover {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    border-color: transparent;
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 10px 22px rgba(46, 204, 113, 0.35);
+}
+
+.tags button:active {
+    transform: scale(0.96);
+}
+
+/* Results Banner */
+.results-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 16px 24px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    animation: ayuPopUp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.results-banner h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    color: #ffffff;
+}
+
+.results-count {
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(46, 204, 113, 0.25);
+    border: 1px solid rgba(46, 204, 113, 0.5);
+    color: #a3f7c5;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Condition Cards */
+.condition-card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 22px;
+    margin-bottom: 26px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    animation: ayuPopUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.condition-info {
+    padding: 26px 30px;
+    background: linear-gradient(135deg, #f3faf6 0%, #eef4f7 100%);
+    border-bottom: 1px solid #e1ebe6;
+}
+
+.condition-info h3 {
+    color: #1f3b32;
+    margin: 0 0 10px;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.condition-info p {
+    color: #4b5c58;
+    margin: 0 0 14px;
+    font-size: 1rem;
+}
+
+.symptoms-pill {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #dff3e8;
+    color: #1e5638;
+    font-size: 0.92rem;
+}
+
+.remedies-list-wrap {
+    padding: 26px 30px;
+}
+
+.remedies-list-wrap h4 {
+    color: #1f3b32;
+    margin: 0 0 18px;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.remedy-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.remedy-item-card {
+    background: #f8fbf9;
+    border: 1px solid #dceae2;
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.remedy-item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(31, 59, 50, 0.12);
+    border-color: #2ecc71;
+}
+
+.remedy-item-card h5 {
+    color: #1e8449;
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.remedy-info {
+    margin-bottom: 10px;
+}
+
+.remedy-info:last-child {
+    margin-bottom: 0;
+}
+
+.remedy-info strong {
+    display: block;
+    color: #2c3e50;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+}
+
+.remedy-info p {
+    margin: 0;
+    color: #4f5f5c;
+    font-size: 0.94rem;
+}
+
+/* Suggestions Grid */
+.suggestion-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-top: 26px;
+}
+
+.suggestion-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: left;
+    color: #1f2d2b;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.suggestion-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+}
+
+.suggestion-card h3 {
+    margin: 0 0 8px;
+    color: #1f3b32;
+    font-size: 1.15rem;
+}
+
+.suggestion-card p {
+    color: #566865;
+    font-size: 0.92rem;
+    margin: 0 0 14px;
+}
+
+.view-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.view-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(46, 204, 113, 0.35);
+}
+
+/* Tips */
+.tips {
+    text-align: left;
+    max-width: 440px;
+    margin: 22px auto 0;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.tips ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.tips li {
+    color: rgba(255, 255, 255, 0.86);
+    margin-bottom: 6px;
+}
+
+/* Disclaimer */
+.disclaimer {
+    background: rgba(255, 243, 205, 0.95);
+    border-left: 4px solid #f39c12;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-top: 24px;
+    color: #6b4e00;
+    font-size: 0.92rem;
+}
+
+.disclaimer p {
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .remedies-shell {
+        padding: 40px 14px 60px;
+    }
+
+    .remedies-header h1 {
+        font-size: 2.2rem;
+    }
+
+    .search-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-icon {
+        top: 17px;
+    }
+
+    .glass-panel {
+        padding: 30px 20px;
+    }
+
+    .condition-info,
+    .remedies-list-wrap {
+        padding: 20px;
+    }
+}
+</style>
+
+<script>
+function search(query) {
+    document.querySelector('.search-input').value = query;
+    document.querySelector('.remedies-search-form').submit();
+}
+
+document.querySelector('.remedies-search-form').addEventListener('submit', function() {
+    const btn = this.querySelector('.search-btn');
+    btn.textContent = 'Searching...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+        btn.textContent = 'Search';
+        btn.disabled = false;
+    }, 5000);
+});
+</script>
+{% endblock %}

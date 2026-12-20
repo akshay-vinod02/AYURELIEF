@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | AyuRelief{% endblock %}
+
+{% block content %}
+<div class="login-page register-page">
+    <div class="login-container">
+        <h2>Create an Account</h2>
+
+    <!-- Display Django messages -->
+    {% if messages %}
+        {% for m in messages %}
+            <div class="alert {% if m.tags %}alert-{{ m.tags }}{% else %}alert-info{% endif %}" 
+                 style="margin-bottom: 10px; padding: 10px; border-radius: 5px;">
+                {{ m }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Display form errors -->
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error|escape }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error|escape }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Full Name -->
+        <div class="mb-3">
+            <label>Full Name</label>
+            <input class="form-control" type="text" name="first_name" placeholder="Enter your full name" required
+                   value="{{ form.first_name.value|default:'' }}">
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label>Email</label>
+            <input class="form-control" type="email" name="email" placeholder="Enter your email" required
+                   value="{{ form.email.value|default:'' }}">
+            <small class="form-text text-muted">
+                Enter a valid email address. Each email can only be used once.
+            </small>
+        </div>
+
+        <!-- Username -->
+        <div class="mb-3">
+            <label>Username</label>
+            <input class="form-control" type="text" name="username" placeholder="Choose a unique username" required
+                   value="{{ form.username.value|default:'' }}">
+            <small class="form-text text-muted">
+                Choose a unique username.
+            </small>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label>Password</label>
+            <div class="password-wrapper">
+                <input id="reg-password1" class="form-control" type="password" name="password1" placeholder="Enter your password" required>
+                <button type="button" class="toggle-password-btn" data-target="reg-password1" aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                </button>
+            </div>
+            <small class="form-text text-muted">
+                Password must be at least 8 characters, not too common, and not entirely numeric.
+            </small>
+            <div class="suggest-password-row">
+                <button type="button" id="suggest-password-btn" class="suggest-password-btn">Suggest strong password</button>
+                <span id="suggest-password-note" class="suggest-password-note" aria-live="polite"></span>
+            </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+            <label>Confirm Password</label>
+            <div class="password-wrapper">
+                <input id="reg-password2" class="form-control" type="password" name="password2" placeholder="Confirm your password" required>
+                <button type="button" class="toggle-password-btn" data-target="reg-password2" aria-label="Show confirm password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="btn" type="submit">Register</button>
+    </form>
+
+    <p>
+        Already have an account? <a href="{% url 'login' %}">Login here</a>
+    </p>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.toggle-password-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        var showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        btn.querySelector('.icon-eye').style.display = showing ? 'block' : 'none';
+        btn.querySelector('.icon-eye-off').style.display = showing ? 'none' : 'block';
+        btn.setAttribute('aria-pressed', String(!showing));
+        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+});
+
+(function() {
+    var suggestBtn = document.getElementById('suggest-password-btn');
+    var note = document.getElementById('suggest-password-note');
+    if (!suggestBtn) return;
+
+    function randomChar(charset) {
+        var arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return charset[arr[0] % charset.length];
+    }
+
+    function generateStrongPassword(length) {
+        var upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        var lower = 'abcdefghijkmnopqrstuvwxyz';
+        var digits = '23456789';
+        var symbols = '!@#$%^&*-_';
+        var all = upper + lower + digits + symbols;
+        var chars = [
+            randomChar(upper),
+            randomChar(lower),
+            randomChar(digits),
+            randomChar(symbols)
+        ];
+        for (var i = chars.length; i < length; i++) {
+            chars.push(randomChar(all));
+        }
+        // Fisher-Yates shuffle
+        for (var j = chars.length - 1; j > 0; j--) {
+            var r = new Uint32Array(1);
+            window.crypto.getRandomValues(r);
+            var k = r[0] % (j + 1);
+            var tmp = chars[j];
+            chars[j] = chars[k];
+            chars[k] = tmp;
+        }
+        return chars.join('');
+    }
+
+    suggestBtn.addEventListener('click', function() {
+        var pwd = generateStrongPassword(12);
+        var p1 = document.getElementById('reg-password1');
+        var p2 = document.getElementById('reg-password2');
+        [p1, p2].forEach(function(input) {
+            if (!input) return;
+            input.value = pwd;
+            input.type = 'text';
+            var toggle = document.querySelector('.toggle-password-btn[data-target="' + input.id + '"]');
+            if (toggle) {
+                toggle.querySelector('.icon-eye').style.display = 'none';
+                toggle.querySelector('.icon-eye-off').style.display = 'block';
+                toggle.setAttribute('aria-pressed', 'true');
+                toggle.setAttribute('aria-label', 'Hide password');
+            }
+        });
+        if (note) {
+            note.textContent = 'Filled in both fields';
+        }
+    });
+})();
+</script>
+{% endblock %}

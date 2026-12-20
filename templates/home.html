@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}AyuRelief | Search{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>AyuRelief</h1>
+        <p>Personalized Ayurvedic Healing</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'remedies' %}" class="btn">Get Remedies Now</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn">Get Remedies Now</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="features">
+    <div class="features-grid">
+        <div class="feature">
+            <h2>🪷 Ayurveda</h2>
+            <p>Ancient system of holistic healing focused on balance.</p>
+        </div>
+        <div class="feature">
+            <h2>🌱 Herbal Remedies</h2>
+            <p>Natural herbs and blends to support wellness.</p>
+        </div>
+        <div class="feature">
+            <h2>🌞 Natural Healing</h2>
+            <p>Food, lifestyle, and nature-driven healing practices.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

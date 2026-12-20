@@ -1,0 +1,381 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Discover Your Dosha | AyuRelief{% endblock %}
+
+{% block content %}
+<div class="mobile-quiz-container">
+    <div class="quiz-card">
+        <!-- Header Section -->
+        <div class="quiz-header">
+            <div class="brand-icon">🌿</div>
+            <h1 class="quiz-title">DISCOVER YOUR DOSHA</h1>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-dot active" id="progressDot"></div>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <span id="stepText">STEP 1/7: PHYSICAL TRAITS</span>
+        </div>
+
+        <!-- Form Container -->
+        <form class="quiz-form" method="post" action="{% url 'dosha_test' %}" id="doshaQuizForm">
+            {% csrf_token %}
+
+            <!-- Question 1: Body Frame -->
+            <div class="question-step active" data-step="1">
+                <div class="question-content">
+                    <h2 class="question-title">How would you describe your body frame?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q1" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">🍃</span>
+                                <span class="option-text">SLENDER & LIGHT</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q1" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">⚖️</span>
+                                <span class="option-text">MEDIUM & WELL-BUILT</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q1" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">🏛️</span>
+                                <span class="option-text">ROBUST & STRONG</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Question 2: Energy Levels -->
+            <div class="question-step" data-step="2">
+                <div class="question-content">
+                    <h2 class="question-title">How would you describe your energy levels?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q2" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">⚡</span>
+                                <span class="option-text">VARIABLE & BURSTS</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q2" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">🔥</span>
+                                <span class="option-text">HIGH & FOCUSED</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q2" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">🏔️</span>
+                                <span class="option-text">STEADY & ENDURING</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Question 3: Weather Preference -->
+            <div class="question-step" data-step="3">
+                <div class="question-content">
+                    <h2 class="question-title">Which weather makes you most uncomfortable?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q3" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">❄️</span>
+                                <span class="option-text">COLD & WINDY</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q3" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">☀️</span>
+                                <span class="option-text">HOT & HUMID</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q3" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">🌧️</span>
+                                <span class="option-text">COOL & DAMP</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Question 4: Sleep Pattern -->
+            <div class="question-step" data-step="4">
+                <div class="question-content">
+                    <h2 class="question-title">How would you describe your sleep pattern?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q4" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">😴</span>
+                                <span class="option-text">LIGHT & RESTLESS</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q4" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">⏰</span>
+                                <span class="option-text">SOUND & MODERATE</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q4" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">🛌</span>
+                                <span class="option-text">DEEP & LONG</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Question 5: Stress Response -->
+            <div class="question-step" data-step="5">
+                <div class="question-content">
+                    <h2 class="question-title">How do you react under stress?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q5" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">😰</span>
+                                <span class="option-text">ANXIOUS & WORRIED</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q5" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">😤</span>
+                                <span class="option-text">IRRITABLE & ANGRY</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q5" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">😔</span>
+                                <span class="option-text">WITHDRAWN & SLUGGISH</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Question 6: Appetite -->
+            <div class="question-step" data-step="6">
+                <div class="question-content">
+                    <h2 class="question-title">What describes your appetite best?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q6" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">🍽️</span>
+                                <span class="option-text">IRREGULAR & VARIABLE</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q6" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">🔥</span>
+                                <span class="option-text">STRONG & REGULAR</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q6" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">🥄</span>
+                                <span class="option-text">LOW & STEADY</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Question 7: Skin Type -->
+            <div class="question-step" data-step="7">
+                <div class="question-content">
+                    <h2 class="question-title">How would you describe your skin?</h2>
+                    
+                    <div class="options-container">
+                        <label class="option-button vata-option">
+                            <input type="radio" name="q7" value="vata" required>
+                            <div class="option-content">
+                                <span class="option-icon">🏜️</span>
+                                <span class="option-text">DRY & ROUGH</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button pitta-option">
+                            <input type="radio" name="q7" value="pitta" required>
+                            <div class="option-content">
+                                <span class="option-icon">🌹</span>
+                                <span class="option-text">SENSITIVE & WARM</span>
+                            </div>
+                        </label>
+                        
+                        <label class="option-button kapha-option">
+                            <input type="radio" name="q7" value="kapha" required>
+                            <div class="option-content">
+                                <span class="option-icon">💧</span>
+                                <span class="option-text">OILY & SMOOTH</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <p class="selection-hint">Select one option.</p>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="navigation-container">
+                <button type="button" class="back-button" id="backBtn">BACK</button>
+                <button type="button" class="next-button" id="nextBtn">NEXT</button>
+                <button type="submit" class="submit-button" id="submitBtn" style="display: none;">GET RESULTS</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 7;
+
+const stepTexts = [
+    "STEP 1/7: PHYSICAL TRAITS",
+    "STEP 2/7: ENERGY LEVELS", 
+    "STEP 3/7: WEATHER PREFERENCES",
+    "STEP 4/7: SLEEP PATTERNS",
+    "STEP 5/7: STRESS RESPONSE",
+    "STEP 6/7: APPETITE",
+    "STEP 7/7: SKIN TYPE"
+];
+
+function updateProgress() {
+    const progressFill = document.getElementById('progressFill');
+    const stepText = document.getElementById('stepText');
+    
+    const progress = (currentStep / totalSteps) * 100;
+    progressFill.style.width = progress + '%';
+    stepText.textContent = stepTexts[currentStep - 1];
+    
+    // Update progress dot position
+    const progressDot = document.getElementById('progressDot');
+    progressDot.style.left = `calc(${progress}% - 10px)`;
+}
+
+function showStep(step) {
+    document.querySelectorAll('.question-step').forEach(el => {
+        el.classList.remove('active');
+    });
+    
+    document.querySelector(`[data-step="${step}"]`).classList.add('active');
+    
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    backBtn.style.opacity = step === 1 ? '0.5' : '1';
+    backBtn.disabled = step === 1;
+    
+    if (step === totalSteps) {
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'block';
+    } else {
+        nextBtn.style.display = 'block';
+        submitBtn.style.display = 'none';
+    }
+    
+    updateProgress();
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+    if (currentStep < totalSteps) {
+        currentStep++;
+        showStep(currentStep);
+    }
+});
+
+document.getElementById('backBtn').addEventListener('click', () => {
+    if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+    }
+});
+
+// Auto-advance on selection (optional)
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+        setTimeout(() => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }, 600);
+    });
+});
+
+// Form validation before submission
+document.getElementById('doshaQuizForm').addEventListener('submit', function(e) {
+    // Check if all questions are answered
+    for (let i = 1; i <= totalSteps; i++) {
+        const questionAnswered = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!questionAnswered) {
+            e.preventDefault();
+            alert(`Please answer question ${i} before submitting.`);
+            return false;
+        }
+    }
+});
+
+// Initialize
+showStep(1);
+</script>
+{% endblock %}
