@@ -4,7 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AyuRelief | Ayurveda Medicine{% endblock %}</title>
+    <title>{% block title %}AyuRelief | Personalized Ayurvedic Healing{% endblock %}</title>
+    <meta name="description" content="Explore AyuRelief — a full-stack Python &amp; Django Ayurvedic wellness platform featuring an interactive Dosha test, animated balance chart, and natural remedies search.">
+
+    <!-- Open Graph / LinkedIn Featured Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AyuRelief">
+    <meta property="og:title" content="AyuRelief | Personalized Ayurvedic Healing">
+    <meta property="og:description" content="Full-stack Python &amp; Django app featuring an interactive Dosha test, animated balance chart, and natural Ayurvedic remedies search.">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image/home.png' %}">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AyuRelief | Personalized Ayurvedic Healing">
+    <meta name="twitter:description" content="Full-stack Python &amp; Django app featuring an interactive Dosha test, animated balance chart, and natural Ayurvedic remedies search.">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image/home.png' %}">
+
     <link rel="stylesheet" href="{% static 'style.css' %}?v=11">
 </head>
 <body>
